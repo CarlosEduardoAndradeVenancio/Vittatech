@@ -1,0 +1,29 @@
+{
+  "name": "vittatech",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CarlosEduardoAndradeVenancio/Vittatech.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/CarlosEduardoAndradeVenancio/Vittatech/issues"
+  },
+  "homepage": "https://github.com/CarlosEduardoAndradeVenancio/Vittatech#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0"
+  }
+}

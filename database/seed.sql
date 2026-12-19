@@ -28,17 +28,21 @@ CREATE TABLE Cultivo (
     id_planta          INT NOT NULL,
     valor_investimento DECIMAL(10,2),
     tipo_plantio       VARCHAR(50),
-    data_plantio       DATE NOT NULL  DEFAULT (CURRENT_DATE),
+    data_plantio       DATE NOT NULL DEFAULT (CURRENT_DATE),
+    data_fim           DATE NULL,
     CONSTRAINT pk_cultivo PRIMARY KEY (id_cultivo),
     CONSTRAINT fk_cultivo_estufa FOREIGN KEY (id_estufa)
         REFERENCES Estufa (id_estufa),
     CONSTRAINT fk_cultivo_planta FOREIGN KEY (id_planta)
-        REFERENCES Planta (id_planta)
+        REFERENCES Planta (id_planta),
+    CONSTRAINT chk_datas_cultivo
+        CHECK (data_fim IS NULL OR data_fim >= data_plantio)
 );
 
 CREATE TABLE Aplicacao (
     id_aplicacao        INT AUTO_INCREMENT,
-    valor_aplicacao     DECIMAL(10,2) NOT NULL,
+    nome_planta_aplicada VARCHAR(250) NOT NULL,
+    valor_aplicacao     DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     dia_inicial         INT NOT NULL,
     dia_final           INT NOT NULL,
     detalhes_aplicacao  TEXT,
@@ -72,7 +76,9 @@ CREATE TABLE Saida (
 
     CONSTRAINT pk_saida PRIMARY KEY (id_saida),
     CONSTRAINT fk_saida_cultivo FOREIGN KEY (id_cultivo)
-        REFERENCES Cultivo (id_cultivo)
+        REFERENCES Cultivo (id_cultivo),
+    CONSTRAINT chk_quantidade_saida
+        CHECK (quantidade_saida > 0)
 );
 
 CREATE TABLE Usuario (

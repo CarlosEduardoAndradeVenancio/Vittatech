@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vittatech</title>
+</head>
+<body>
+  <h1>Vittatech</h1>
+  <p id="status">Verificando...</p>
+
+  <script>
+    fetch('/api/saude')
+      .then(resposta => resposta.json())
+      .then(dados => {
+        document.getElementById('status').textContent =
+          'Servidor: ' + dados.servidor + ' | Banco: ' + dados.banco;
+      });
+  </script>
+</body>
+</html>
