@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
         AND c.data_fim IS NULL
         LEFT JOIN Planta AS p
           ON p.id_planta = c.id_planta
-        ORDER BY e.nome_estufa;`
+        ORDER BY e.nome_estufa`
       );
       res.json(linhas);
     } catch (erro) {

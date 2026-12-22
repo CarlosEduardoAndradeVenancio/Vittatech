@@ -60,12 +60,17 @@ INSERT INTO Cultivo (id_estufa, id_planta, valor_investimento, tipo_plantio, dat
 (2, 5, 2300.00, 'Solo',      '2026-08-20', NULL),
 (3, 3, 1700.00, 'Substrato', '2026-08-28', NULL);
 
-INSERT INTO Cultivo_Aplicacao (id_cultivo, id_aplicacao) VALUES
-(1, 5), (1, 6),
-(2, 7), (2, 8),
-(3, 1), (3, 2),
-(4, 5), (4, 6),
-(5, 7), (5, 8);
+INSERT INTO Cultivo_Aplicacao (id_cultivo, id_aplicacao, data_vinculo) VALUES --usa TIMESTAMP no data_vinculo
+(1, 5, '2026-03-05 01:00:00'),
+(1, 6, '2026-03-05 02:00:00'),
+(2, 7, '2026-06-10 03:00:00'),
+(2, 8, '2026-06-10 10:40:00'),
+(3, 1, '2026-08-25 00:00:00'),
+(3, 2, '2026-08-25 12:37:00'),
+(4, 5, '2026-08-20 09:00:00'),
+(4, 6, '2026-08-20 11:00:00'),
+(5, 7, '2026-08-28 05:00:00'),
+(5, 8, '2026-08-28 08:00:00');
 
 -- Caixas a R$ 40,00. Estufa 1 (cultivo 3) sobe, Estufa 2 (cultivo 4) fica estável,
 -- Estufa 3 (cultivo 5) cai: é o que o gráfico do dashboard vai mostrar.
