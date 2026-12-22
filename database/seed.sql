@@ -91,6 +91,7 @@ CREATE TABLE Usuario (
 CREATE TABLE Cultivo_Aplicacao (
     id_cultivo   INT NOT NULL,
     id_aplicacao INT NOT NULL,
+    data_vinculo TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_cultivo_aplicacao PRIMARY KEY (id_cultivo, id_aplicacao),
     CONSTRAINT fk_ca_cultivo FOREIGN KEY (id_cultivo)
         REFERENCES Cultivo (id_cultivo),
