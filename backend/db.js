@@ -9,6 +9,14 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
+  dateStrings: true,
+  decimalNumbers: true,
+
 });
+
+  //O evento 'connection' dispara sempre que uma nova conexão é criada no pool
+   pool.on('connection', (connection) => {
+    connection.query("SET time_zone = '-03:00'");
+  });
 
 module.exports = pool;
