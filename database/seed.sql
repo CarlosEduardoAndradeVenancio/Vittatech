@@ -42,7 +42,6 @@ CREATE TABLE Cultivo (
 CREATE TABLE Aplicacao (
     id_aplicacao        INT AUTO_INCREMENT,
     nome_planta_aplicada VARCHAR(250) NOT NULL,
-    valor_aplicacao     DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     dia_inicial         INT NOT NULL,
     dia_final           INT NOT NULL,
     detalhes_aplicacao  TEXT,
@@ -54,17 +53,6 @@ CREATE TABLE Aplicacao (
         CHECK (dia_final > dia_inicial)
 );
 
-CREATE TABLE Adubo (
-    id_adubo    INT AUTO_INCREMENT,
-    nome_adubo  VARCHAR(250) NOT NULL,
-    marca_adubo VARCHAR(250) NOT NULL,
-    valor_adubo DECIMAL(10,2) NOT NULL,
-    peso_adubo  DECIMAL(10,3) NOT NULL,
-    unidade     VARCHAR(5) NOT NULL,
-    ativo_adubo BOOLEAN NOT NULL DEFAULT TRUE,
-
-    CONSTRAINT pk_adubo PRIMARY KEY (id_adubo)
-);
 
 CREATE TABLE Saida (
     id_saida        INT AUTO_INCREMENT,
@@ -97,16 +85,4 @@ CREATE TABLE Cultivo_Aplicacao (
         REFERENCES Cultivo (id_cultivo),
     CONSTRAINT fk_ca_aplicacao FOREIGN KEY (id_aplicacao)
         REFERENCES Aplicacao (id_aplicacao)
-);
-
-CREATE TABLE Adubo_Aplicacao (
-    id_aplicacao   INT NOT NULL,
-    id_adubo       INT NOT NULL,
-    peso_aplicacao DECIMAL(10,3) NOT NULL,
-    unidade        VARCHAR(5) NOT NULL,
-    CONSTRAINT pk_adubo_aplicacao PRIMARY KEY (id_aplicacao, id_adubo),
-    CONSTRAINT fk_aa_aplicacao FOREIGN KEY (id_aplicacao)
-        REFERENCES Aplicacao (id_aplicacao),
-    CONSTRAINT fk_aa_adubo FOREIGN KEY (id_adubo)
-        REFERENCES Adubo (id_adubo)
 );

@@ -44,8 +44,8 @@ router.get('/:id', async (req, res) => {
         ap.nome_planta_aplicada,
         ap.dia_inicial,
         ap.dia_final,
-        ap.valor_aplicacao,
         ap.ativo_aplicacao,
+        ap.detalhes_aplicacao,
         ca.data_vinculo
       FROM Cultivo_Aplicacao AS ca
       INNER JOIN Aplicacao AS ap
@@ -56,21 +56,6 @@ router.get('/:id', async (req, res) => {
     );
     
     const adubacaoEmUso = adubacoesDoCultivo[0] ?? null;
-    
-    if(adubacaoEmUso) {
-      const [adubos] = await db.query(
-        `SELECT 
-          ad.id_adubo,
-          ad.nome_adubo,
-          ad.marca_adubo
-        FROM Adubo_Aplicacao AS aa
-        INNER JOIN Adubo AS ad
-          ON ad.id_adubo = aa.id_adubo
-        WHERE aa.id_aplicacao = ?`,
-        [adubacaoEmUso.id_aplicacao]
-      );
-      adubacaoEmUso.adubos = adubos;
-    }
 
   res.json({ ...cultivo, adubacoes_do_cultivo: adubacoesDoCultivo, adubacao_em_uso: adubacaoEmUso});
 

@@ -73,38 +73,7 @@ router.get('/:id', async (req, res) => {
       [id]
     );
 
-    let adubacao = [];
     const cultivoAtual = cultivosAtuais[0] ?? null;
-
-    if (cultivoAtual) {
-      const [adubos] = await db.query(
-        `SELECT DISTINCT
-           ad.id_adubo,
-           ad.nome_adubo,
-           ad.marca_adubo,
-           ad.valor_adubo,
-           ad.peso_adubo,
-           ad.unidade,
-           aa.peso_aplicacao,
-           aa.unidade AS unidade_aplicacao,
-           ap.id_aplicacao,
-           ap.nome_planta_aplicada,
-           ap.dia_inicial,
-           ap.dia_final
-         FROM Cultivo_Aplicacao ca
-         INNER JOIN Aplicacao ap
-           ON ap.id_aplicacao = ca.id_aplicacao
-         INNER JOIN Adubo_Aplicacao aa
-           ON aa.id_aplicacao = ap.id_aplicacao
-         INNER JOIN Adubo ad
-           ON ad.id_adubo = aa.id_adubo
-         WHERE ca.id_cultivo = ?
-         ORDER BY ap.dia_inicial, ad.nome_adubo`,
-        [cultivoAtual.id_cultivo]
-      );
-
-      adubacao = adubos;
-    }
 
     const [historico] = await db.query(
       `SELECT
@@ -131,12 +100,7 @@ router.get('/:id', async (req, res) => {
       [id]
     );
 
-    return res.json({
-      estufa: estufas[0],
-      cultivo_atual: cultivoAtual,
-      adubacao_em_uso: adubacao,
-      historico
-    });
+    return res.json({ estufa: estufas[0], cultivo_atual: cultivoAtual, historico });
 
   } catch (erro) {
     console.error(erro);

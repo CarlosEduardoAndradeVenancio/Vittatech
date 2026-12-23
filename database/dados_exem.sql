@@ -21,35 +21,21 @@ INSERT INTO Planta (nome_planta, variedade, detalhes_planta, ativo_planta) VALUE
 ('Pimentão', 'Amarelo',   NULL, TRUE),
 ('Pimentão', 'Vermelho',  NULL, FALSE);
 
-INSERT INTO Adubo (nome_adubo, marca_adubo, valor_adubo, peso_adubo, unidade, ativo_adubo) VALUES
-('Adubo X', 'Marca A', 45.00, 25.000, 'kg', TRUE),
-('Adubo Y', 'Marca B', 32.50,  5.000, 'l',  TRUE),
-('Adubo A', 'Marca A', 60.00, 10.000, 'kg', TRUE),
-('Adubo Z', 'Marca C', 28.90,  1.000, 'kg', TRUE);
-
-INSERT INTO Aplicacao (nome_planta_aplicada, valor_aplicacao, dia_inicial, dia_final, detalhes_aplicacao, ativo_aplicacao) VALUES
-('Tomate',    85.00,  0, 20, NULL, TRUE),
-('Tomate',   120.00, 21, 60, NULL, TRUE),
-('Berinjela', 70.00,  0, 20, NULL, TRUE),
-('Berinjela', 95.00, 21, 60, NULL, TRUE),
-('Pimentão',  75.00,  0, 20, NULL, TRUE),
-('Pimentão', 110.00, 21, 60, NULL, TRUE),
-('Pepino',    60.00,  0, 20, NULL, FALSE),
-('Pepino',    90.00, 21, 60, NULL, FALSE);
-
-INSERT INTO Adubo_Aplicacao (id_aplicacao, id_adubo, peso_aplicacao, unidade) VALUES
-(1, 1, 100.000, 'g'),
-(1, 3, 150.000, 'g'),
-(2, 1, 300.000, 'g'),
-(2, 2, 150.000, 'ml'),
-(2, 3, 450.000, 'g'),
-(2, 4,  30.000, 'g'),
-(3, 1,  90.000, 'g'),
-(4, 3, 200.000, 'g'),
-(5, 1,  80.000, 'g'),
-(6, 2, 120.000, 'ml'),
-(7, 1,  60.000, 'g'),
-(8, 3, 180.000, 'g');
+INSERT INTO Aplicacao (
+    nome_planta_aplicada,
+    dia_inicial,
+    dia_final,
+    detalhes_aplicacao,
+    ativo_aplicacao
+) VALUES
+('Tomate',     0, 20, 'Adubo X: 300; g Adubo A: 250 g; aplicar conforme orientação recebida.', TRUE),
+('Tomate',    21, 60, 'Adubo X: 500 g; Adubo Y: 200 ml.', TRUE),
+('Berinjela',  0, 20, 'Adubo A: 250 g.', TRUE),
+('Berinjela', 21, 60, 'Adubo A: 400 g; Adubo Z: 100 g.', TRUE),
+('Pimentão',   0, 20, 'Adubo X: 300 g.', TRUE),
+('Pimentão',  21, 60, 'Adubo Y: 250 ml; Adubo Z: 150 g.', TRUE),
+('Pepino',     0, 20, 'Adubo A: 200 g.', FALSE),
+('Pepino',    21, 60, 'Adubo X: 350 g.', FALSE);
 
 -- Cultivos 1 e 2 são histórico encerrado da Estufa 1 (data_fim preenchida);
 -- 3, 4 e 5 estão em andamento, um por estufa (data_fim NULL).
