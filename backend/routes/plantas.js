@@ -3,18 +3,17 @@ const db = require('../db');
 const router = express.Router();
 
     //METODO GET PARA LISTAR TODAS AS PLANTAS
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
       const [linhas] = await db.query('SELECT id_planta, nome_planta, variedade, detalhes_planta, ativo_planta FROM Planta ORDER BY nome_planta');
       res.json(linhas);
     } catch (erro) {
-      console.error(erro);
-      res.status(500).json({ erro: 'Erro ao buscar as plantas' });
+      return next(erro);
     }
 });
 
     //METODO GET PARA LISTAR UMA PLANTA ESPECIFICA PELO ID
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req, res, next) => {
   const id = req.params.id;               // pega o pedaço da URL
     try{
         const [linhas] = await db.query(
@@ -30,17 +29,19 @@ router.get('/:id', async (req, res) => {
         res.json(linhas[0]);                    // um objeto só, não a lista
 
     } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ erro: 'Erro ao buscar a planta' });
+    return next(erro);
     }
 });
 
     //METODO POST PARA CRIAR UMA NOVA PLANTA
-router.post('/', async (req, res) => {
-    const { nome_planta, variedade, detalhes_planta} = req.body;
+router.post('/', async (req, res, next) => {
+    const { nome_planta, variedade, detalhes_planta } = req.body ?? {};
     try {
-        if (!nome_planta || !nome_planta.trim() || !variedade || !variedade.trim()) {
+        if (typeof nome_planta !== 'string' || !nome_planta.trim() || typeof variedade !== 'string' || !variedade.trim()) {
             return res.status(400).json({ erro: 'Nome e variedade são obrigatórios' });
+        }
+        if (detalhes_planta != null && typeof detalhes_planta !== 'string') {
+            return res.status(400).json({ erro: 'Detalhes da planta devem ser texto' });
         }
         const [result] = await db.query(
             'INSERT INTO Planta (nome_planta, variedade, detalhes_planta, ativo_planta) VALUES (?, ?, ?, ?)',
@@ -48,19 +49,21 @@ router.post('/', async (req, res) => {
         );
         res.status(201).json({ id_planta: result.insertId, nome_planta, variedade, detalhes_planta: detalhes_planta ?? null, ativo_planta: 1 });
     } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ erro: 'Erro ao criar a planta' });
+        return next(erro);
     }
 });
 
     //METODO PUT PARA ATUALIZAR UMA PLANTA EXISTENTE
-router.put('/:id', async (req, res) => {
+router.put('/:id', async (req, res, next) => {
     const id = req.params.id;                               // pega o pedaço da URL
-    const { nome_planta, variedade, detalhes_planta} = req.body;
+    const { nome_planta, variedade, detalhes_planta } = req.body ?? {};
     try {
 
-        if (!nome_planta || !nome_planta.trim() || !variedade || !variedade.trim()) {
+        if (typeof nome_planta !== 'string' || !nome_planta.trim() || typeof variedade !== 'string' || !variedade.trim()) {
             return res.status(400).json({ erro: 'Nome e variedade são obrigatórios' });
+        }
+        if (detalhes_planta != null && typeof detalhes_planta !== 'string') {
+            return res.status(400).json({ erro: 'Detalhes da planta devem ser texto' });
         }
         const [result] = await db.query(
             `UPDATE Planta 
@@ -74,13 +77,12 @@ router.put('/:id', async (req, res) => {
         res.status(200).json({ mensagem: 'Alterações feitas com sucesso' });
 
     } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ erro: 'Erro ao atualizar a planta' });
+        return next(erro);
     }
 });
 
     //METODO PATCH PARA ATUALIZAR A ATIVIDADE DE UMA PLANTA EXISTENTE
-router.patch('/:id/ativo', async (req, res) =>{
+router.patch('/:id/ativo', async (req, res, next) =>{
     const id = req.params.id;
     try{
         const [result] = await db.query(
@@ -95,14 +97,13 @@ router.patch('/:id/ativo', async (req, res) =>{
         res.status(200).json({ mensagem: 'Alterações feitas com sucesso' });
 
     } catch (erro) {
-        console.error(erro);
-        res.status(500).json({ erro: 'Erro ao atualizar status da planta' });
+        return next(erro);
     }
 
 });
 
     //METODO DELETE PARA DELETAR UMA PLANTA 
-router.delete('/:id', async (req, res) =>{
+router.delete('/:id', async (req, res, next) =>{
     const id = req.params.id;
     try{
         const [result] = await db.query(
@@ -119,8 +120,7 @@ router.delete('/:id', async (req, res) =>{
         if (erro.code === 'ER_ROW_IS_REFERENCED_2') {
             return res.status(409).json({ erro: 'Planta utilizada no momento, inative ao invés de excluir' });            
         }
-        console.error(erro);
-        res.status(500).json({ erro: 'Erro ao deletar a planta' });
+        return next(erro);
     }
 
 });

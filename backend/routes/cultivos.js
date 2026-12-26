@@ -3,7 +3,7 @@ const db = require('../db');
 const router = express.Router();
 
 // GET /api/cultivos/:id  (consulta de cultivo, aberto ou encerrado)
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req, res, next) => {
   const id = req.params.id;
 
   try {
@@ -60,8 +60,7 @@ router.get('/:id', async (req, res) => {
   res.json({ ...cultivo, adubacoes_do_cultivo: adubacoesDoCultivo, adubacao_em_uso: adubacaoEmUso});
 
   } catch (erro) {
-    console.error(erro);
-    res.status(500).json({ erro: 'Erro ao buscar o cultivo' });
+    return next(erro);
   }
 });
 

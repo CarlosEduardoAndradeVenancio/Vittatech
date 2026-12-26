@@ -4,7 +4,7 @@ const router = express.Router();
 
 //GET /api/estufas (refazer)	média (LEFT JOIN para trazer a planta atual)
 
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
     try {
       const [linhas] = await db.query(
         `SELECT
@@ -27,12 +27,11 @@ router.get('/', async (req, res) => {
       );
       res.json(linhas);
     } catch (erro) {
-      console.error(erro);
-      res.status(500).json({ erro: 'Erro ao buscar as estufas' });
+      return next(erro);
     }
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', async (req, res, next) => {
   const id = req.params.id;
 
   try {
@@ -103,10 +102,7 @@ router.get('/:id', async (req, res) => {
     return res.json({ estufa: estufas[0], cultivo_atual: cultivoAtual, historico });
 
   } catch (erro) {
-    console.error(erro);
-    return res.status(500).json({
-      erro: 'Erro ao buscar os dados da estufa'
-    });
+    return next(erro);
   }
 });
 

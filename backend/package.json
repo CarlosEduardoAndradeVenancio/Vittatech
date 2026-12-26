@@ -8,7 +8,10 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test tests",
+    "test:unit": "node --test tests/validacao.test.js",
+    "test:integracao": "node --test tests/aplicacoes.test.js"
   },
   "repository": {
     "type": "git",
@@ -26,5 +29,8 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }
