@@ -2,8 +2,7 @@ const express = require('express');
 const db = require('../db');
 const router = express.Router();
 
-//GET /api/estufas (refazer)	média (LEFT JOIN para trazer a planta atual)
-
+//METODO GET PARA LISTAR TODAS AS ESTUFAS COM SEUS CULTIVOS ATUAIS
 router.get('/', async (req, res, next) => {
     try {
       const [linhas] = await db.query(
@@ -31,6 +30,7 @@ router.get('/', async (req, res, next) => {
     }
 });
 
+//GET PARA LISTAR UMA ESTUFA ESPECÍFICA COM SEU CULTIVO ATUAL E HISTÓRICO DE CULTIVOS
 router.get('/:id', async (req, res, next) => {
   const id = req.params.id;
 
@@ -100,6 +100,84 @@ router.get('/:id', async (req, res, next) => {
     );
 
     return res.json({ estufa: estufas[0], cultivo_atual: cultivoAtual, historico });
+
+  } catch (erro) {
+    return next(erro);
+  }
+});
+
+//METODO POST PARA CRIAR UMA NOVA ESTUFA
+router.post('/', async (req, res, next) => {
+  const { nome_estufa, detalhes_estufa } = req.body ?? {};
+
+  try {
+    if(typeof nome_estufa !== 'string' || !nome_estufa || !nome_estufa.trim() ){
+      return res.status(400).json({ erro: 'Nome da estufa é obrigatórios' });
+    }
+    if(detalhes_estufa != null && typeof detalhes_estufa !== 'string') {
+      return res.status(400).json({ erro: 'Detalhes da estufa devem ser texto' });
+    }
+
+    const [result] = await db.query(
+      `INSERT INTO Estufa (nome_estufa, detalhes_estufa, ativo_estufa)
+       VALUES (?, ?, 1)`,
+      [nome_estufa, detalhes_estufa]
+    );
+    return res.status(201).json({ id_estufa: result.insertId, nome_estufa: nome_estufa, detalhes_estufa });
+  
+  } catch (erro) {
+    return next(erro);
+  }
+});
+
+//METODO PUT PARA ATUALIZAR UMA ESTUFA
+router.put('/:id', async (req, res, next) => {
+  const id = req.params.id;
+  const { nome_estufa, detalhes_estufa } = req.body ?? {};
+
+  try {
+    if(typeof nome_estufa !== 'string' || !nome_estufa || !nome_estufa.trim() ){
+      return res.status(400).json({ erro: 'Nome da estufa é obrigatórios' });
+    }
+    if(detalhes_estufa != null && typeof detalhes_estufa !== 'string') {
+      return res.status(400).json({ erro: 'Detalhes da estufa devem ser texto' });
+    }
+
+    const [result] = await db.query(
+      `UPDATE Estufa
+       SET nome_estufa = ?, detalhes_estufa = ?
+       WHERE id_estufa = ?`,
+      [nome_estufa, detalhes_estufa, id]
+    );
+
+    if(result.affectedRows === 0) {
+      return res.status(404).json({ erro: 'Estufa não encontrada' });
+    }
+
+    return res.json({ id_estufa: id, nome_estufa: nome_estufa, detalhes_estufa });
+
+  } catch (erro) {
+    return next(erro);
+  }
+});
+
+//METODO PATCH PARA ATIVAR OU INATIVAR UMA ESTUFA
+router.patch('/:id/ativo', async (req, res, next) => {
+  const id = req.params.id;
+
+  try {
+    const [result] = await db.query(
+      `UPDATE Estufa
+       SET ativo_estufa = NOT ativo_estufa
+       WHERE id_estufa = ?`,
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ erro: 'Estufa não encontrada' });
+    }
+
+    res.status(200).json({ mensagem: 'Alterações feitas com sucesso' });
 
   } catch (erro) {
     return next(erro);

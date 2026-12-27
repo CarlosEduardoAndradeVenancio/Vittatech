@@ -62,8 +62,8 @@ router.post('/', async (req, res, next) => {
     const [result] = await db.query(
       `INSERT INTO Aplicacao
       (nome_planta_aplicada, dia_inicial, dia_final, detalhes_aplicacao, ativo_aplicacao)
-      VALUES (?, ?, ?, ?, ?)`,
-      [nome_planta_aplicada, dia_inicial, dia_final, detalhes_aplicacao ?? null, 1]
+      VALUES (?, ?, ?, ?, 1)`,
+      [nome_planta_aplicada, dia_inicial, dia_final, detalhes_aplicacao ?? null]
     );
     res.status(201).json({ id_aplicacao: result.insertId, nome_planta_aplicada, dia_inicial, dia_final, detalhes_aplicacao: detalhes_aplicacao ?? null, ativo_aplicacao: 1 });
 
