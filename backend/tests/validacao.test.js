@@ -15,8 +15,14 @@ const app = express();
 app.use(express.json());
 app.use('/api/plantas', require('../routes/plantas'));
 app.use('/api/aplicacoes', require('../routes/aplicacoes'));
+app.use('/api/estufas', require('../routes/estufas'));
 
 const casos = [
+  {
+    rota: '/api/estufas',
+    dados: [{}, { nome_estufa: ' ' }, { nome_estufa: 12 },
+      { nome_estufa: 'Estufa 1', detalhes_estufa: 12 }]
+  },
   {
     rota: '/api/plantas',
     dados: [

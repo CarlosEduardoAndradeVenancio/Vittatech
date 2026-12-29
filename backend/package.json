@@ -11,7 +11,7 @@
     "dev": "node --watch server.js",
     "test": "node --test tests",
     "test:unit": "node --test tests/validacao.test.js",
-    "test:integracao": "node --test tests/aplicacoes.test.js"
+    "test:integracao": "node --test tests/aplicacoes.test.js tests/estufas.test.js tests/cultivos.test.js"
   },
   "repository": {
     "type": "git",

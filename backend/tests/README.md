@@ -2,8 +2,8 @@
 
 Execute os comandos dentro de `backend`.
 
-- `npm run test:unit` verifica as validações de Plantas e Aplicações sem MariaDB.
-- `npm run test:integracao` verifica as rotas com o MariaDB real.
+- `npm run test:unit` verifica as validações de Plantas, Aplicações e Estufas sem MariaDB.
+- `npm run test:integracao` verifica as rotas de Aplicações, Plantas, Estufas e Cultivos com o MariaDB real.
 - `npm test` executa as duas suítes.
 
 ## Banco de testes
@@ -15,4 +15,6 @@ Execute os comandos dentro de `backend`.
 
 A suíte de integração confere o nome do banco conectado antes dos testes. Ela cria registros próprios e tenta removê-los ao terminar, na ordem das dependências. Se o processo for interrompido, podem sobrar registros com nomes começando por `Teste ` no banco de testes.
 
-Os testes de Estufas e Cultivos preparam os registros relacionados por SQL porque essas rotas ainda oferecem apenas consultas. Os testes cobrem o comportamento atualmente implementado, incluindo o bloqueio de exclusão por vínculo.
+Os testes de Cultivos cobrem criação, vínculo de adubações, encerramento e consulta ao histórico. A suíte também verifica a exclusão de estufas sem cultivo e o bloqueio de exclusão quando há vínculo.
+
+Para vincular adubações, `PUT /api/cultivos/:id/adubacoes` recebe `{"ids_aplicacoes":[1,2]}`. A lista substitui os vínculos anteriores, preservando a data dos que continuam vinculados. A adubação em uso é a mais recentemente vinculada, com o maior ID como desempate de data.
