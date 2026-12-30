@@ -71,3 +71,20 @@ test('Estufas: retorna 404 para consulta, edição e atividade inexistentes', as
   await api().put(base + '/-1').send({ nome_estufa: nome(), detalhes_estufa: null }).expect(404);
   await api().patch(base + '/-1/ativo').expect(404);
 });
+
+test('Estufas: edição sem detalhes limpa a descrição anterior', async () => {
+  const id = await cadastrar({ nome_estufa: nome(), detalhes_estufa: 'Descrição inicial' });
+  const nomeNovo = nome();
+  await api().put(base + '/' + id).send({ nome_estufa: nomeNovo }).expect(200);
+  const { body } = await api().get(base + '/' + id).expect(200);
+  assert.equal(body.estufa.nome_estufa, nomeNovo);
+  assert.equal(body.estufa.detalhes_estufa, null);
+});
+
+test('Estufas: exclusão remove uma estufa sem cultivo', async () => {
+  const id = await cadastrar({ nome_estufa: nome() });
+  await api().delete(base + '/' + id).expect(200);
+  idsCriados.splice(idsCriados.indexOf(id), 1);
+  await api().get(base + '/' + id).expect(404);
+  await api().delete(base + '/' + id).expect(404);
+});

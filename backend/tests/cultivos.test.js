@@ -64,3 +64,42 @@ test('Cultivo: cria, vincula adubações, encerra e preserva histórico', async 
   assert.equal(historico.body.cultivo_atual, null);
   assert.equal(historico.body.historico[0].id_cultivo, cultivo);
 });
+
+test('Cultivo: substitui e remove vínculos sem alterar os mantidos', async () => {
+  const estufa = await criar('estufas', { nome_estufa: nome() }, 'id_estufa', 'estufas');
+  const planta = await criar('plantas', { nome_planta: nome(), variedade: 'Teste' }, 'id_planta', 'plantas');
+  const adubacoes = [];
+  for (let i = 0; i < 3; i++) {
+    adubacoes.push(await criar('aplicacoes', {
+      nome_planta_aplicada: nome(), dia_inicial: i * 10, dia_final: i * 10 + 9
+    }, 'id_aplicacao', 'aplicacoes'));
+  }
+  const { body: criado } = await api().post('/api/estufas/' + estufa + '/cultivos')
+    .send({ id_planta: planta, data_plantio: '2020-01-01' }).expect(201);
+  ids.cultivos.push(criado.id_cultivo);
+  const rota = '/api/cultivos/' + criado.id_cultivo;
+  await api().put(rota + '/adubacoes').send({ ids_aplicacoes: adubacoes.slice(0, 2) }).expect(200);
+  const antes = (await api().get(rota).expect(200)).body.adubacoes_do_cultivo;
+  const mantida = antes.find(a => a.id_aplicacao === adubacoes[1]);
+  await api().put(rota + '/adubacoes').send({ ids_aplicacoes: adubacoes.slice(1) }).expect(200);
+  const depois = (await api().get(rota).expect(200)).body.adubacoes_do_cultivo;
+  assert.deepEqual(depois.map(a => a.id_aplicacao).sort(), adubacoes.slice(1).sort());
+  assert.equal(depois.find(a => a.id_aplicacao === adubacoes[1]).data_vinculo, mantida.data_vinculo);
+  await api().put(rota + '/adubacoes').send({ ids_aplicacoes: [] }).expect(200);
+  assert.deepEqual((await api().get(rota).expect(200)).body.adubacoes_do_cultivo, []);
+});
+
+test('Cultivo: planta inativa e estufa inexistente não aceitam novo plantio', async () => {
+  const estufa = await criar('estufas', { nome_estufa: nome() }, 'id_estufa', 'estufas');
+  const planta = await criar('plantas', { nome_planta: nome(), variedade: 'Teste' }, 'id_planta', 'plantas');
+  const entrada = { id_planta: planta, data_plantio: '2020-01-01' };
+  await api().post('/api/estufas/2147483647/cultivos').send(entrada).expect(404);
+  await api().patch('/api/plantas/' + planta + '/ativo').expect(200);
+  await api().post('/api/estufas/' + estufa + '/cultivos').send(entrada).expect(409);
+});
+
+test('Cultivo inexistente não pode ser encerrado ou receber adubações', async () => {
+  await api().get('/api/cultivos/2147483647').expect(404);
+  await api().post('/api/cultivos/2147483647/encerrar').expect(404);
+  await api().put('/api/cultivos/2147483647/adubacoes').send({ ids_aplicacoes: [] }).expect(404);
+});

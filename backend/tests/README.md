@@ -2,9 +2,9 @@
 
 Execute os comandos dentro de `backend`.
 
-- `npm run test:unit` verifica as validações de Plantas, Aplicações e Estufas sem MariaDB.
-- `npm run test:integracao` verifica as rotas de Aplicações, Plantas, Estufas e Cultivos com o MariaDB real.
-- `npm test` executa as duas suítes.
+- `npm run test:unit` verifica validações das rotas e a composição do dashboard com consultas simuladas, sem MariaDB.
+- `npm run test:integracao` verifica Plantas, Aplicações, Estufas, Cultivos, Saídas e Dashboard com o MariaDB de testes.
+- `npm test` executa todos os arquivos de teste.
 
 ## Banco de testes
 
