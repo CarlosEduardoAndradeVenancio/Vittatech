@@ -153,4 +153,26 @@ router.put('/:id/adubacoes', async (req, res, next) => {
   }
 });
 
+// Histórico de saídas de um cultivo, aberto ou encerrado.
+router.get('/:id/saidas', async (req, res, next) => {
+  const id = req.params.id;
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
+    return res.status(400).json({ erro: 'Informe um ID de cultivo válido' });
+  }
+  try {
+    const [cultivos] = await db.query('SELECT id_cultivo FROM Cultivo WHERE id_cultivo = ?', [id]);
+    if (!cultivos.length) {
+      return res.status(404).json({ erro: 'Cultivo não encontrado' });
+    }
+    const [saidas] = await db.query(
+      `SELECT id_saida, id_cultivo, data_saida, quantidade_saida, valor_saida, destinatario
+       FROM Saida WHERE id_cultivo = ?
+       ORDER BY data_saida DESC, id_saida DESC`, [id]
+    );
+    return res.json({ saidas });
+  } catch (erro) {
+    return next(erro);
+  }
+});
+
 module.exports = router;

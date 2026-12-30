@@ -256,7 +256,9 @@ router.post('/:id/cultivos', async (req, res, next) => {
       return res.status(409).json({ erro: 'Planta inativa não pode ser usada em novo cultivo' });
     }
     const [result] = await conexao.query(
-      'INSERT INTO Cultivo (id_estufa, id_planta, tipo_plantio, valor_investimento, data_plantio) VALUES (?, ?, ?, ?, ?)',
+      `INSERT INTO Cultivo 
+       (id_estufa, id_planta, tipo_plantio, valor_investimento, data_plantio)
+       VALUES (?, ?, ?, ?, ?)`,
       [id_estufa, id_planta, tipo_plantio ?? null, valor_investimento ?? null, data_plantio]
     );
     await conexao.commit();

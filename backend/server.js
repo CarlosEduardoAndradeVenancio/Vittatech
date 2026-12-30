@@ -6,6 +6,8 @@ const estufas = require('./routes/estufas');        //estufas
 const plantas = require('./routes/plantas');        //plantas
 const aplicacoes = require('./routes/aplicacoes');  //aplicacoes
 const cultivos = require('./routes/cultivos');      //cultivos
+const saidas = require('./routes/saida');
+const dashboard = require('./routes/dashboard');
 
 const erros = require('./middlewares/erros');       //ERROS
 
@@ -15,6 +17,8 @@ app.use('/api/estufas', estufas);        // estufa
 app.use('/api/plantas', plantas);        // plantas
 app.use('/api/aplicacoes', aplicacoes);  // aplicacoes
 app.use('/api/cultivos', cultivos);      // cultivos
+app.use('/api/saidas', saidas);
+app.use('/api/dashboard', dashboard);
 
 // Rota de teste: confere se o servidor e o banco estão funcionando
 app.get('/api/saude', async (req, res, next) => {
