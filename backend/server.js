@@ -2,29 +2,25 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const db = require('./db');
-const estufas = require('./routes/estufas');           //estufas
-const plantas = require('./routes/plantas');           //plantas
-const aplicacoes = require('./routes/aplicacoes');     //aplicacoes
-const cultivos = require('./routes/cultivos');         //cultivos
-const saidas = require('./routes/saida');              //saidas
-const dashboard = require('./routes/dashboard');       //dashboard
-const autenticacao = require('./routes/autenticacao'); //autenticacao
 
-const erros = require('./middlewares/erros');             //ERROS
-const autenticar = require('./middlewares/autenticacao'); //Autenticação
+// Rotas
+const autenticacao = require('./routes/autenticacao');
+const estufas = require('./routes/estufas');
+const plantas = require('./routes/plantas');
+const aplicacoes = require('./routes/aplicacoes');
+const cultivos = require('./routes/cultivos');
+const saidas = require('./routes/saida');
+const dashboard = require('./routes/dashboard');
+
+// Middlewares
+const autenticar = require('./middlewares/autenticacao');
+const erros = require('./middlewares/erros');
 
 const app = express();
 app.use(express.json());
-app.use('/api/saidas', saidas);          // saidas
-app.use('/api/auth', autenticacao);      // autenticacao
 
-app.use('/api/autenticar', autenticar);  // Autenticação
-
-app.use('/api/estufas', estufas);        // estufa
-app.use('/api/plantas', plantas);        // plantas
-app.use('/api/aplicacoes', aplicacoes);  // aplicacoes
-app.use('/api/cultivos', cultivos);      // cultivos
-app.use('/api/dashboard', dashboard);    // dashboard
+// ---------- Rotas livres ----------
+app.use('/api/auth', autenticacao);
 
 // Rota de teste: confere se o servidor e o banco estão funcionando
 app.get('/api/saude', async (req, res, next) => {
@@ -36,16 +32,23 @@ app.get('/api/saude', async (req, res, next) => {
   }
 });
 
+// ---------- Porteiro: daqui pra baixo, /api exige token ----------
+app.use('/api', autenticar);
+
+app.use('/api/estufas', estufas);
+app.use('/api/plantas', plantas);
+app.use('/api/aplicacoes', aplicacoes);
+app.use('/api/cultivos', cultivos);
+app.use('/api/saidas', saidas);
+app.use('/api/dashboard', dashboard);
 
 // Entrega as telas (a pasta frontend)
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
-app.use(erros);                          // ERROS
 
-/* const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Vittatech rodando em http://localhost:${PORT}`);
-}); */
+// Tratamento de erros (sempre por último)
+app.use(erros);
 
+// Só liga o servidor quando o arquivo é executado direto (os testes apenas importam o app)
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
