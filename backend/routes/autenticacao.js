@@ -18,7 +18,6 @@ router.post('/login', async (req, res, next) => {
              WHERE cpf = ?`,
             [cpf]
         );
-        console.log('achou:', usuarios.length, '| tamanho do hash:', usuarios[0]?.senha.length);
         if (usuarios.length === 0) {
             return res.status(401).json({ erro: 'Credenciais inválidas' });   
         }

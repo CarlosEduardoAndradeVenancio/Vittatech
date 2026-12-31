@@ -2,25 +2,29 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const db = require('./db');
-const estufas = require('./routes/estufas');        //estufas
-const plantas = require('./routes/plantas');        //plantas
-const aplicacoes = require('./routes/aplicacoes');  //aplicacoes
-const cultivos = require('./routes/cultivos');      //cultivos
-const saidas = require('./routes/saida');
-const dashboard = require('./routes/dashboard');
-const autenticacao = require('./routes/autenticacao');
+const estufas = require('./routes/estufas');           //estufas
+const plantas = require('./routes/plantas');           //plantas
+const aplicacoes = require('./routes/aplicacoes');     //aplicacoes
+const cultivos = require('./routes/cultivos');         //cultivos
+const saidas = require('./routes/saida');              //saidas
+const dashboard = require('./routes/dashboard');       //dashboard
+const autenticacao = require('./routes/autenticacao'); //autenticacao
 
-const erros = require('./middlewares/erros');       //ERROS
+const erros = require('./middlewares/erros');             //ERROS
+const autenticar = require('./middlewares/autenticacao'); //Autenticação
 
 const app = express();
 app.use(express.json());
+app.use('/api/saidas', saidas);          // saidas
+app.use('/api/auth', autenticacao);      // autenticacao
+
+app.use('/api/autenticar', autenticar);  // Autenticação
+
 app.use('/api/estufas', estufas);        // estufa
 app.use('/api/plantas', plantas);        // plantas
 app.use('/api/aplicacoes', aplicacoes);  // aplicacoes
 app.use('/api/cultivos', cultivos);      // cultivos
-app.use('/api/saidas', saidas);          // saidas
 app.use('/api/dashboard', dashboard);    // dashboard
-app.use('/api/auth', autenticacao);      // autenticacao
 
 // Rota de teste: confere se o servidor e o banco estão funcionando
 app.get('/api/saude', async (req, res, next) => {
